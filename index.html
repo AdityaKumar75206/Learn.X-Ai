@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudyAI - Smart Learning</title>
+    
+    <!-- ✅ AdMob Web SDK -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9154535461608945"
+     crossorigin="anonymous"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #A78BFA;
+            --primary-dark: #8B5CF6;
+            --neon-purple: #C084FC;
+            --neon-pink: #F472B6;
+            --bg-dark: #0A0A0F;
+            --bg-card: #1A1A2E;
+            --bg-elevated: #16213E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --border: #2D3748;
+            --success: #34D399;
+            --error: #F87171;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Loading Bar */
+        .loading-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(167, 139, 250, 0.1);
+            z-index: 10000;
+            display: none;
+        }
+
+        .loading-bar-container.active {
+            display: block;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--neon-pink), var(--primary));
+            background-size: 200% 100%;
+            animation: loadingProgress 2s ease-in-out infinite;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        @keyframes loadingProgress {
+            0% {
+                width: 0%;
+                background-position: 0% 50%;
+            }
+            50% {
+                width: 70%;
+                background-position: 100% 50%;
+            }
+            100% {
+                width: 100%;
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--bg-dark), var(--primary-dark));
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-screen.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(167, 139, 250, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 15px;
+            font-size: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-dark), var(--primary-dark));
+        }
+
+        .auth-box {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.3);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-logo-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+
+        .auth-logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.4);
+        }
+
+        .form-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .error-msg, .success-msg {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .error-msg {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .success-msg {
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* App */
+        .app-wrapper {
+            display: none;
+        }
+
+        .app-wrapper.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--primary);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Home */
+        .home-container {
+            margin-top: 60px;
+            padding: 16px;
+            width: 100%;
+        }
+
+        .home-title {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 20px 0 10px;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Ad Container */
+        .ad-container {
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 8px;
+            margin: 16px 0;
+            text-align: center;
+            min-height: 90px;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.2);
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ad-label {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Home Tabs */
+        .home-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .home-tab-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .home-tab-card:active {
+            transform: scale(0.95);
+        }
+
+        .home-tab-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+
+        .home-tab-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Tab Pages */
+        .tab-page {
+            display: none;
+        }
+
+        .tab-page.active {
+            display: block;
+        }
+
+        .page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--primary);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .back-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-title {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Chat */
+        .chat-container {
+            margin-top: 60px;
+            padding: 16px;
+            padding-bottom: 220px;
+            width: 100%;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .subject-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.2);
+        }
+
+        .subject-card.active {
+            background: var(--primary);
+            box-shadow: 0 0 25px rgba(167, 139, 250, 0.5);
+        }
+
+        .subject-emoji {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .subject-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.5);
+        }
+
+        .ai .avatar {
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+        }
+
+        .message-bubble {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 14px;
+            max-width: calc(100% - 40px);
+            word-wrap: break-word;
+        }
+
+        .user .message-bubble {
+            background: var(--primary);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .ai .message-bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+        }
+
+        /* Answer Content */
+        .answer-content {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .answer-content h3 {
+            color: var(--neon-purple);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 20px 0 12px;
+            padding-left: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .answer-content p {
+            margin: 12px 0;
+        }
+
+        .answer-content ul {
+            margin: 12px 0 12px 24px;
+            line-height: 2;
+        }
+
+        .answer-content strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .step-box, .point-box {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--success);
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 8px;
+        }
+
+        /* Flashcards & Quiz */
+        .flashcard {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 10px 0;
+            min-height: 140px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flashcard.flipped .card-front { display: none; }
+        .flashcard.flipped .card-back { display: block; }
+        .card-back { display: none; }
+        .card-content { text-align: center; font-size: 1rem; line-height: 1.6; padding: 10px; }
+
+        .quiz-question {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px;
+            margin: 10px 0;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .quiz-option {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(52, 211, 153, 0.1);
+        }
+
+        .quiz-option.wrong {
+            border-color: var(--error);
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            background: var(--bg-card);
+            border-top: 2px solid var(--primary);
+            padding: 8px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .mode-chips, .subject-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            margin-bottom: 8px;
+            padding: 2px 0;
+        }
+
+        .mode-chips::-webkit-scrollbar, .subject-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mode-chip, .subject-chip {
+            padding: 5px 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            cursor: pointer;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .mode-chip.active, .subject-chip.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.5);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 6px;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 6px 10px;
+            min-height: 40px;
+        }
+
+        #messageInput {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            resize: none;
+            max-height: 80px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* Preparation Tab */
+        .prep-container {
+            margin-top: 60px;
+            padding: 16px;
+            padding-bottom: 100px;
+            width: 100%;
+        }
+
+        .prep-section {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 24px rgba(167, 139, 250, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prep-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--neon-pink));
+        }
+
+        .prep-section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+        }
+
+        .prep-section-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .prep-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .prep-btn {
+            padding: 14px 12px;
+            background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prep-btn:active {
+            transform: scale(0.96);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .feature-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .feature-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .prep-container .form-input, .prep-container select {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            width: 100%;
+            margin-bottom: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .prep-container .form-input:focus, .prep-container select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+        }
+
+        .prep-container .textarea-prep {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            min-height: 120px;
+            width: 100%;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+        }
+
+        .prep-container .textarea-prep:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 24px 0;
+        }
+
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .saved-note-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .note-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .note-delete {
+            color: var(--error);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .note-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Courses */
+        .courses-container {
+            margin-top: 60px;
+            padding: 16px;
+            padding-bottom: 100px;
+            width: 100%;
+        }
+
+        .course-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .course-content {
+            padding: 14px;
+        }
+
+        .course-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .course-description {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            line-height: 1.4;
+            font-size: 0.85rem;
+        }
+
+        .course-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            margin-bottom: 10px;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+            font-size: 0.9rem;
+        }
+
+        /* Floating Contacts */
+        .floating-contacts {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 150;
+        }
+
+        .floating-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            border: none;
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+        }
+
+        .telegram-btn {
+            background: linear-gradient(135deg, #0088cc, #005f8c);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 4px 30px rgba(37, 211, 102, 0.8); }
+        }
+
+        /* Video Ad Modal */
+        .video-ad-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .video-ad-modal.active {
+            display: flex;
+        }
+
+        .video-ad-container {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .video-ad-placeholder {
+            width: 100%;
+            min-height: 250px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .skip-ad-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .skip-ad-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Bar -->
+    <div id="loadingBar" class="loading-bar-container">
+        <div class="loading-bar"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading...</div>
+    </div>
+
+    <!-- Auth Pages -->
+    <div id="authPages">
+        <!-- Login -->
+        <div id="loginPage" class="auth-container">
+            <div class="auth-box">
+                <div class="auth-logo">
+                    <div class="auth-logo-icon">📚</div>
+                    <div class="auth-logo-text">StudyAI</div>
+                </div>
+                <div id="loginError" class="error-msg hidden"></div>
+                <form onsubmit="handleLogin(event)">
+                    <input type="email" class="form-input" id="loginEmail" placeholder="Email" required autocomplete="email">
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+                    <button type="submit" class="form-btn" id="loginBtn">Login</button>
+                </form>
+                <div class="auth-switch">New? <a onclick="showSignup()">Sign Up</a></div>
+            </div>
+        </div>
+
+        <!-- Signup -->
+        <div id="signupPage" class="auth-container hidden">
+            <div class="auth-box">
+                <div class="auth-logo">
+                    <div class="auth-logo-icon">📚</div>
+                    <div class="auth-logo-text">StudyAI</div>
+                </div>
+                <div id="signupError" class="error-msg hidden"></div>
+                <div id="signupSuccess" class="success-msg hidden"></div>
+                <form onsubmit="handleSignup(event)">
+                    <input type="text" class="form-input" id="signupName" placeholder="Name" required autocomplete="name">
+                    <input type="email" class="form-input" id="signupEmail" placeholder="Email" required autocomplete="email">
+                    <input type="password" class="form-input" id="signupPassword" placeholder="Password (6+)" required minlength="6" autocomplete="new-password">
+                    <button type="submit" class="form-btn" id="signupBtn">Sign Up</button>
+                </form>
+                <div class="auth-switch">Have account? <a onclick="showLogin()">Login</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Wrapper -->
+    <div id="appWrapper" class="app-wrapper">
+        <!-- Home Page -->
+        <div id="homePage">
+            <div class="header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:1.3rem;">📚</span>
+                    <span class="logo-text">StudyAI</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <button class="icon-btn" onclick="handleLogout()">🚪</button>
+                </div>
+            </div>
+
+            <div class="home-container">
+                <h1 class="home-title">Welcome to StudyAI 🎓</h1>
+                <p style="text-align:center;color:var(--text-secondary);margin-bottom:16px;" id="welcomeMsg">Your AI Partner</p>
+
+                <!-- ✅ AdMob Banner 1 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+
+                <div class="home-tabs">
+                    <div class="home-tab-card" onclick="openTab('aiChat')">
+                        <div class="home-tab-icon">🤖</div>
+                        <div class="home-tab-title">AI Chat</div>
+                    </div>
+                    <div class="home-tab-card" onclick="openTab('preparation')">
+                        <div class="home-tab-icon">📝</div>
+                        <div class="home-tab-title">Preparation</div>
+                    </div>
+                    <div class="home-tab-card" onclick="openTab('courses')">
+                        <div class="home-tab-icon">📚</div>
+                        <div class="home-tab-title">Notes & Courses</div>
+                    </div>
+                </div>
+
+                <!-- ✅ AdMob Banner 2 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Page -->
+        <div id="aiChatPage" class="tab-page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="page-title">🤖 AI Chat</div>
+                <button class="icon-btn" onclick="clearChat()">🗑️</button>
+            </div>
+
+            <div class="chat-container">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div style="font-size:2.5rem;margin:20px 0;">🎓</div>
+                    <h2 style="color:var(--primary);margin-bottom:20px;">Select Subject</h2>
+                    <div class="subjects-grid">
+                        <div class="subject-card" onclick="selectSubject('Math')">
+                            <div class="subject-emoji">🔢</div>
+                            <div class="subject-name">Math</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Physics')">
+                            <div class="subject-emoji">⚛️</div>
+                            <div class="subject-name">Physics</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Chemistry')">
+                            <div class="subject-emoji">🧪</div>
+                            <div class="subject-name">Chemistry</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Biology')">
+                            <div class="subject-emoji">🧬</div>
+                            <div class="subject-name">Biology</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('History')">
+                            <div class="subject-emoji">📜</div>
+                            <div class="subject-name">History</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Geography')">
+                            <div class="subject-emoji">🌍</div>
+                            <div class="subject-name">Geography</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Civics')">
+                            <div class="subject-emoji">⚖️</div>
+                            <div class="subject-name">Civics</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Economics')">
+                            <div class="subject-emoji">💰</div>
+                            <div class="subject-name">Economics</div>
+                        </div>
+                        <div class="subject-card" onclick="selectSubject('Computer Science')">
+                            <div class="subject-emoji">💻</div>
+                            <div class="subject-name">Computer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ✅ AdMob Banner 3 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+
+                <div id="messagesContainer"></div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="mode-chips">
+                    <div class="mode-chip active" data-mode="chat" onclick="setMode('chat')">💬 Chat</div>
+                    <div class="mode-chip" data-mode="summary" onclick="setMode('summary')">📋 Summary</div>
+                    <div class="mode-chip" data-mode="mindmap" onclick="setMode('mindmap')">🧠 Mind</div>
+                </div>
+
+                <div class="subject-chips">
+                    <div class="subject-chip" data-subject="Math">🔢</div>
+                    <div class="subject-chip" data-subject="Physics">⚛️</div>
+                    <div class="subject-chip" data-subject="Chemistry">🧪</div>
+                    <div class="subject-chip" data-subject="Biology">🧬</div>
+                    <div class="subject-chip" data-subject="History">📜</div>
+                    <div class="subject-chip" data-subject="Geography">🌍</div>
+                    <div class="subject-chip" data-subject="Civics">⚖️</div>
+                    <div class="subject-chip" data-subject="Economics">💰</div>
+                    <div class="subject-chip" data-subject="Computer Science">💻</div>
+                </div>
+
+                <div class="input-wrapper">
+                    <div class="input-container">
+                        <div id="imagePreview"></div>
+                        <textarea id="messageInput" placeholder="Type..." rows="1"></textarea>
+                        <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                    </div>
+                    <button style="width:36px;height:36px;background:var(--bg-elevated);border:1px solid var(--primary);border-radius:8px;color:var(--primary);cursor:pointer;font-size:1rem;flex-shrink:0;" onclick="document.getElementById('imageInput').click()">📷</button>
+                    <button class="send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preparation Page -->
+        <div id="preparationPage" class="tab-page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="page-title">📝 Exam Preparation</div>
+            </div>
+
+            <div class="prep-container">
+                <!-- Flashcards Section -->
+                <div class="prep-section">
+                    <div class="prep-section-title">
+                        <span>🎴</span>
+                        <span>Smart Flashcards</span>
+                    </div>
+                    <div class="prep-section-desc">
+                        Create interactive flashcards on any topic. Tap cards to flip and reveal answers!
+                    </div>
+                    <input type="text" class="form-input" id="flashcardTopic" placeholder="Enter topic (e.g., Photosynthesis)">
+                    
+                    <div class="info-badge">
+                        <span>💡</span>
+                        <span>AI-powered adaptive learning</span>
+                    </div>
+                    
+                    <div class="prep-btn-grid">
+                        <button class="prep-btn" onclick="generateFlashcards('easy')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😊</div>
+                            <div>Easy (5 cards)</div>
+                        </button>
+                        <button class="prep-btn" onclick="generateFlashcards('normal')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😐</div>
+                            <div>Normal (10 cards)</div>
+                        </button>
+                        <button class="prep-btn" onclick="generateFlashcards('hard')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😤</div>
+                            <div>Hard (15 cards)</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Quiz Section -->
+                <div class="prep-section">
+                    <div class="prep-section-title">
+                        <span>📝</span>
+                        <span>Practice Quiz</span>
+                    </div>
+                    <div class="prep-section-desc">
+                        Test your knowledge with multiple choice questions. Get instant feedback!
+                    </div>
+                    <input type="text" class="form-input" id="quizTopic" placeholder="Enter topic (e.g., Newton's Laws)">
+                    
+                    <div class="info-badge">
+                        <span>🎯</span>
+                        <span>Instant scoring & explanations</span>
+                    </div>
+                    
+                    <div class="prep-btn-grid">
+                        <button class="prep-btn" onclick="generateQuiz('easy')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😊</div>
+                            <div>Easy (5 Q's)</div>
+                        </button>
+                        <button class="prep-btn" onclick="generateQuiz('normal')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😐</div>
+                            <div>Normal (10 Q's)</div>
+                        </button>
+                        <button class="prep-btn" onclick="generateQuiz('hard')">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">😤</div>
+                            <div>Hard (15 Q's)</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ✅ AdMob Banner 4 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Study Timer -->
+                <div class="prep-section">
+                    <div class="prep-section-title">
+                        <span>⏱️</span>
+                        <span>Focus Timer (Pomodoro)</span>
+                    </div>
+                    <div class="prep-section-desc">
+                        Stay focused with timed study sessions. Take regular breaks to boost productivity!
+                    </div>
+                    
+                    <div id="timerDisplay" style="text-align:center;font-size:3rem;font-weight:700;color:var(--primary);margin:16px 0;text-shadow:0 0 20px rgba(167,139,250,0.3);"></div>
+                    
+                    <div class="prep-btn-grid">
+                        <button class="prep-btn" onclick="startTimer(25)">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">⏰</div>
+                            <div>25 Minutes</div>
+                        </button>
+                        <button class="prep-btn" onclick="startTimer(45)">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">⏱️</div>
+                            <div>45 Minutes</div>
+                        </button>
+                        <button class="prep-btn" style="grid-column:span 2;background:var(--error);border-color:var(--error);color:white;" onclick="stopTimer()">
+                            <div style="font-size:1.5rem;margin-bottom:4px;">⏹️</div>
+                            <div>Stop Timer</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Personal Notes -->
+                <div class="prep-section">
+                    <div class="prep-section-title">
+                        <span>📓</span>
+                        <span>My Study Notes</span>
+                    </div>
+                    <div class="prep-section-desc">
+                        Save important notes for quick revision. Access them anytime!
+                    </div>
+                    <textarea class="textarea-prep" id="personalNotes" placeholder="Write your notes here...&#10;&#10;Example:&#10;• Key formulas&#10;• Important dates&#10;• Quick revision points"></textarea>
+                    
+                    <button class="form-btn" style="margin-top:12px;" onclick="saveNotes()">
+                        <span style="font-size:1.2rem;margin-right:8px;">💾</span>
+                        Save Notes
+                    </button>
+                    
+                    <div id="savedNotesList" style="margin-top:16px;"></div>
+                </div>
+
+                <div id="prepResultsContainer"></div>
+            </div>
+        </div>
+
+        <!-- Courses Page -->
+        <div id="coursesPage" class="tab-page">
+            <div class="page-header">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="page-title">📚 Notes & Courses</div>
+            </div>
+
+            <div class="courses-container">
+                <!-- ✅ AdMob Banner 5 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+
+                <div id="coursesGrid"></div>
+
+                <!-- ✅ AdMob Banner 6 -->
+                <div class="ad-container">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-9154535461608945"
+                         data-ad-slot="8346360156"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>
+                         (adsbygoogle = window.adsbygoogle || []).push({});
+                    </script>
+                </div>
+            </div>
+
+            <div class="floating-contacts">
+                <button class="floating-btn whatsapp-btn" onclick="openWhatsApp()">💬</button>
+                <button class="floating-btn telegram-btn" onclick="openTelegram()">✈️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Video Ad Modal (Interstitial) -->
+    <div id="videoAdModal" class="video-ad-modal">
+        <div class="video-ad-container">
+            <div style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:12px;">Advertisement</div>
+            
+            <div class="video-ad-placeholder">
+                <!-- AdMob Interstitial Ad -->
+                <ins class="adsbygoogle"
+                     style="display:block;width:100%;height:100%;"
+                     data-ad-client="ca-pub-9154535461608945"
+                     data-ad-slot="1819468495"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+            </div>
+            
+            <button class="skip-ad-btn" id="skipAdBtn" onclick="closeVideoAd()" disabled>
+                Close Ad (<span id="adTimer">5</span>s)
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2ZZUbPGtPdYI8rVvSbOxJ5smipNLgzCo",
+            authDomain: "notes-afe0d.firebaseapp.com",
+            databaseURL: "https://notes-afe0d-default-rtdb.firebaseio.com",
+            projectId: "notes-afe0d",
+            storageBucket: "notes-afe0d.firebasestorage.app",
+            messagingSenderId: "847461673185",
+            appId: "1:847461673185:web:2eef40d56994295c84afa0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // ✅ CRITICAL: Enable LOCAL persistence for auto-login
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+            .then(() => {
+                console.log('✅ Auto-login enabled');
+            })
+            .catch((e) => {
+                console.log('❌ Persistence error:', e);
+            });
+
+        // Constants
+        const WHATSAPP_NUMBER = '919525058629';
+        const TELEGRAM_LINK = 'https://t.me/+_BY-bUPjxh8wY2M1';
+        const API_KEY = 'AIzaSyBe9tAcsAUrB5tiukhfwlhK-1zff0U4Iag';
+        const API_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent';
+        const LOGICAL_SUBJECTS = ['Math', 'Physics', 'Chemistry', 'Biology', 'Computer Science'];
+
+        // State
+        let currentUser = null;
+        let currentMode = 'chat';
+        let selectedSubject = '';
+        let uploadedImage = null;
+        let timerInterval = null;
+        let adShownCount = 0;
+
+        // Loading Bar
+        function showLoadingBar() {
+            document.getElementById('loadingBar').classList.add('active');
+        }
+
+        function hideLoadingBar() {
+            document.getElementById('loadingBar').classList.remove('active');
+        }
+
+        // ✅ Auto-Login
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                trackLoginFast();
+                showApp();
+            } else {
+                showAuth();
+            }
+        });
+
+        function showAuth() {
+            document.getElementById('authPages').classList.remove('hidden');
+            document.getElementById('appWrapper').classList.remove('active');
+        }
+
+        function showApp() {
+            document.getElementById('authPages').classList.add('hidden');
+            document.getElementById('appWrapper').classList.add('active');
+            document.getElementById('userAvatar').textContent = currentUser.email[0].toUpperCase();
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${currentUser.email.split('@')[0]}!`;
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('signupPage').classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('signupPage').classList.remove('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                document.getElementById('loginError').textContent = error.message;
+                document.getElementById('loginError').classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Login';
+            }
+        }
+
+        async function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const btn = document.getElementById('signupBtn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+            
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(email, password);
+                await db.collection('users').doc(cred.user.uid).set({
+                    name, email,
+                    uid: cred.user.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    totalLogins: 0,
+                    totalSpent: 0
+                });
+                
+                document.getElementById('signupSuccess').textContent = '✅ Account created! Welcome!';
+                document.getElementById('signupSuccess').classList.remove('hidden');
+            } catch (error) {
+                document.getElementById('signupError').textContent = error.message;
+                document.getElementById('signupError').classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Sign Up';
+            }
+        }
+
+        async function handleLogout() {
+            if (confirm('Logout?')) {
+                await auth.signOut();
+            }
+        }
+
+        async function trackLoginFast() {
+            const today = new Date().toISOString().split('T')[0];
+            db.collection('users').doc(currentUser.uid).update({
+                lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                totalLogins: firebase.firestore.FieldValue.increment(1)
+            }).catch(() => {});
+        }
+
+        function goHome() {
+            document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+            document.getElementById('homePage').style.display = 'block';
+        }
+
+        function openTab(tab) {
+            document.getElementById('homePage').style.display = 'none';
+            document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+            
+            if (tab === 'aiChat') {
+                document.getElementById('aiChatPage').classList.add('active');
+            } else if (tab === 'preparation') {
+                document.getElementById('preparationPage').classList.add('active');
+                loadSavedNotes();
+            } else if (tab === 'courses') {
+                document.getElementById('coursesPage').classList.add('active');
+                loadCourses();
+            }
+        }
+
+        // AI Chat Functions
+        function selectSubject(subject) {
+            selectedSubject = subject;
+            document.querySelectorAll('.subject-chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.subject === subject);
+            });
+            document.querySelectorAll('.subject-card').forEach(c => c.classList.remove('active'));
+            event.target.closest('.subject-card').classList.add('active');
+            document.getElementById('welcomeScreen').style.display = 'none';
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.mode === mode);
+            });
+        }
+
+        document.querySelectorAll('.subject-chip').forEach(c => {
+            c.onclick = () => {
+                document.querySelectorAll('.subject-chip').forEach(ch => ch.classList.remove('active'));
+                c.classList.add('active');
+                selectedSubject = c.dataset.subject;
+                document.getElementById('welcomeScreen').style.display = 'none';
+            };
+        });
+
+        document.getElementById('imageInput').onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedImage = { data: ev.target.result.split(',')[1], mimeType: file.type };
+                document.getElementById('imagePreview').innerHTML = `<img src="${ev.target.result}" style="max-width:60px;max-height:60px;border-radius:8px;margin:4px 0;">`;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const msg = input.value.trim();
+            if (!msg && !uploadedImage) return;
+            if (!selectedSubject) {
+                alert('Select subject first!');
+                return;
+            }
+
+            displayMsg('user', msg);
+            input.value = '';
+            document.getElementById('imagePreview').innerHTML = '';
+
+            const thinkingId = showThinking();
+
+            try {
+                const response = await getAIResponse(msg);
+                hideThinking(thinkingId);
+                displayFormatted(response);
+
+                await db.collection('chatHistory').add({
+                    uid: currentUser.uid,
+                    subject: selectedSubject,
+                    mode: currentMode,
+                    question: msg,
+                    answer: response,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // ✅ Show video ad every 3rd message
+                adShownCount++;
+                if (adShownCount % 3 === 0) {
+                    showVideoAd();
+                }
+            } catch (error) {
+                hideThinking(thinkingId);
+                displayMsg('ai', '❌ Error: ' + error.message);
+            }
+
+            uploadedImage = null;
+        }
+
+        async function getAIResponse(msg) {
+            const isLogical = LOGICAL_SUBJECTS.includes(selectedSubject);
+            let modeInst = isLogical ? 
+                `Step-by-step solution:\n### Heading\n**Step 1:** explanation\n**Step 2:** working` :
+                `Organized answer:\n### Heading\n**Point 1:** details\n**Point 2:** examples`;
+
+            const prompt = `You are ${selectedSubject} expert. ${modeInst}\n\nQuestion: ${msg}`;
+
+            const parts = [{ text: prompt }];
+            if (uploadedImage) {
+                parts.push({ inline_data: { mime_type: uploadedImage.mimeType, data: uploadedImage.data }});
+            }
+
+            const res = await fetch(`${API_ENDPOINT}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts }],
+                    generationConfig: { temperature: 0.7, maxOutputTokens: 3000 }
+                })
+            });
+
+            if (!res.ok) throw new Error('API failed');
+            const data = await res.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        function displayMsg(role, text) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerHTML = `
+                <div class="avatar">${role === 'user' ? '👤' : '🤖'}</div>
+                <div class="message-bubble">${text}</div>
+            `;
+            document.getElementById('messagesContainer').appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function displayFormatted(text) {
+            let html = text
+                .replace(/### (.*?)$/gm, '<h3>$1</h3>')
+                .replace(/\*\*Step (\d+):\*\*(.*?)(?=\n|$)/gm, '<div class="step-box"><div>$2</div></div>')
+                .replace(/\*\*Point (\d+):\*\*(.*?)(?=\n|$)/gm, '<div class="point-box"><div>$2</div></div>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^- (.*?)$/gm, '<li>$1</li>')
+                .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+                .split('\n\n').map(p => {
+                    if (p.match(/^<[hupd]/)) return p;
+                    if (p.trim()) return `<p>${p}</p>`;
+                    return '';
+                }).join('');
+
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-bubble"><div class="answer-content">${html}</div></div>
+            `;
+            document.getElementById('messagesContainer').appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function showThinking() {
+            const id = 'thinking-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'message ai';
+            div.innerHTML = `<div class="avatar">🤖</div><div class="message-bubble">Thinking...</div>`;
+            document.getElementById('messagesContainer').appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+            return id;
+        }
+
+        function hideThinking(id) {
+            document.getElementById(id)?.remove();
+        }
+
+        function clearChat() {
+            document.getElementById('messagesContainer').innerHTML = '';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            selectedSubject = '';
+            document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+        }
+
+        // Preparation Functions
+        async function generateFlashcards(difficulty) {
+            const topic = document.getElementById('flashcardTopic').value.trim();
+            if (!topic) {
+                alert('Please enter a topic!');
+                return;
+            }
+
+            showLoadingBar();
+            
+            const count = difficulty === 'easy' ? 5 : difficulty === 'hard' ? 15 : 10;
+            const prompt = `Create ${count} ${difficulty} level flashcards on: ${topic}\n\nFormat:\nFLASHCARD 1\nQ: [question]\nA: [answer]`;
+            
+            try {
+                const response = await callAI(prompt);
+                displayPrepResult(response, 'flashcard');
+                
+                await db.collection('prepHistory').add({
+                    uid: currentUser.uid,
+                    type: 'flashcard',
+                    topic,
+                    difficulty,
+                    content: response,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // ✅ Show video ad
+                showVideoAd();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+            
+            hideLoadingBar();
+        }
+
+        async function generateQuiz(difficulty) {
+            const topic = document.getElementById('quizTopic').value.trim();
+            if (!topic) {
+                alert('Please enter a topic!');
+                return;
+            }
+
+            showLoadingBar();
+            
+            const count = difficulty === 'easy' ? 5 : difficulty === 'hard' ? 15 : 10;
+            const prompt = `Create ${count} ${difficulty} level MCQs on: ${topic}\n\nFormat:\nQUESTION 1: [text]\nA) [opt]\nB) [opt]\nC) [opt]\nD) [opt]\nCORRECT: [A/B/C/D]\nEXPLANATION: [text]`;
+            
+            try {
+                const response = await callAI(prompt);
+                displayPrepResult(response, 'quiz');
+                
+                await db.collection('prepHistory').add({
+                    uid: currentUser.uid,
+                    type: 'quiz',
+                    topic,
+                    difficulty,
+                    content: response,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // ✅ Show video ad
+                showVideoAd();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+            
+            hideLoadingBar();
+        }
+
+        async function callAI(prompt) {
+            const res = await fetch(`${API_ENDPOINT}?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                    generationConfig: { temperature: 0.7, maxOutputTokens: 3000 }
+                })
+            });
+
+            if (!res.ok) throw new Error('API failed');
+            const data = await res.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        function displayPrepResult(text, type) {
+            const container = document.getElementById('prepResultsContainer');
+            
+            let html = '';
+            if (type === 'flashcard') {
+                const cards = [];
+                const regex = /FLASHCARD (\d+)\s*\nQ: (.*?)\nA: (.*?)(?=\n\nFLASHCARD|$)/gs;
+                let m;
+                while ((m = regex.exec(text)) !== null) {
+                    cards.push({ n: m[1], q: m[2].trim(), a: m[3].trim() });
+                }
+                html = cards.map(c => `
+                    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                        <div style="position:absolute;top:10px;left:10px;color:var(--primary);font-size:0.8rem;">#${c.n}</div>
+                        <div style="position:absolute;top:10px;right:10px;color:var(--text-secondary);font-size:0.7rem;">Tap to flip</div>
+                        <div class="card-front"><div class="card-content"><strong>Q:</strong><br><br>${c.q}</div></div>
+                        <div class="card-back"><div class="card-content"><strong>A:</strong><br><br>${c.a}</div></div>
+                    </div>
+                `).join('');
+            } else if (type === 'quiz') {
+                const qs = [];
+                const regex = /QUESTION (\d+): (.*?)\nA\) (.*?)\nB\) (.*?)\nC\) (.*?)\nD\) (.*?)\nCORRECT: ([A-D])\nEXPLANATION: (.*?)(?=\n\nQUESTION|$)/gs;
+                let m;
+                while ((m = regex.exec(text)) !== null) {
+                    qs.push({ n: m[1], q: m[2].trim(), opts: { A: m[3].trim(), B: m[4].trim(), C: m[5].trim(), D: m[6].trim() }, correct: m[7].trim(), exp: m[8].trim() });
+                }
+                html = qs.map((q, i) => `
+                    <div class="quiz-question">
+                        <div style="display:flex;gap:8px;margin-bottom:10px;">
+                            <div style="background:var(--primary);color:white;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">${q.n}</div>
+                            <div style="flex:1;font-weight:600;font-size:0.9rem;">${q.q}</div>
+                        </div>
+                        ${['A','B','C','D'].map(opt => `
+                            <div class="quiz-option" onclick="checkAns(this, '${opt}', '${q.correct}', 'prep${i}')">
+                                <strong>${opt})</strong> ${q.opts[opt]}
+                            </div>
+                        `).join('')}
+                        <div id="ans-prep${i}" style="display:none;margin-top:10px;padding:10px;background:rgba(52,211,153,0.1);border-radius:8px;border-left:3px solid var(--success);font-size:0.85rem;">
+                            <strong>✅ Correct: ${q.correct}</strong><br>${q.exp}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            container.innerHTML = html;
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function checkAns(el, selected, correct, idx) {
+            const parent = el.parentElement;
+            parent.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('correct', 'wrong'));
+            if (selected === correct) {
+                el.classList.add('correct');
+            } else {
+                el.classList.add('wrong');
+                parent.querySelectorAll('.quiz-option').forEach(o => {
+                    if (o.textContent.trim().startsWith(correct)) o.classList.add('correct');
+                });
+            }
+            document.getElementById(`ans-${idx}`).style.display = 'block';
+        }
+
+        function startTimer(minutes) {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            let seconds = minutes * 60;
+            const display = document.getElementById('timerDisplay');
+            
+            timerInterval = setInterval(() => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (seconds === 0) {
+                    clearInterval(timerInterval);
+                    alert('⏰ Time Up! Take a break! 🎉');
+                    display.textContent = '00:00';
+                }
+                
+                seconds--;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                document.getElementById('timerDisplay').textContent = '';
+            }
+        }
+
+        async function saveNotes() {
+            const notes = document.getElementById('personalNotes').value.trim();
+            if (!notes) {
+                alert('Write something!');
+                return;
+            }
+
+            showLoadingBar();
+            
+            try {
+                await db.collection('personalNotes').add({
+                    uid: currentUser.uid,
+                    content: notes,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                alert('✅ Notes saved!');
+                document.getElementById('personalNotes').value = '';
+                await loadSavedNotes();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+            
+            hideLoadingBar();
+        }
+
+        async function loadSavedNotes() {
+            const snapshot = await db.collection('personalNotes')
+                .where('uid', '==', currentUser.uid)
+                .orderBy('timestamp', 'desc')
+                .limit(10)
+                .get();
+            
+            const container = document.getElementById('savedNotesList');
+            
+            if (snapshot.empty) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = '';
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const time = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleString() : 'Just now';
+                
+                const div = document.createElement('div');
+                div.className = 'saved-note-item';
+                div.innerHTML = `
+                    <div class="note-header">
+                        <div class="note-time">${time}</div>
+                        <div class="note-delete" onclick="deleteNote('${doc.id}')">🗑️</div>
+                    </div>
+                    <div class="note-text">${data.content}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Delete this note?')) return;
+            await db.collection('personalNotes').doc(id).delete();
+            await loadSavedNotes();
+        }
+
+        // ✅ Video Ad Functions
+        function showVideoAd() {
+            const modal = document.getElementById('videoAdModal');
+            modal.classList.add('active');
+            
+            // Load ad
+            const adContainer = modal.querySelector('.video-ad-placeholder ins');
+            if (adContainer && !adContainer.dataset.adsbygoogleStatus) {
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            }
+            
+            // Timer
+            let countdown = 5;
+            const btn = document.getElementById('skipAdBtn');
+            const timer = document.getElementById('adTimer');
+            
+            btn.disabled = true;
+            
+            const interval = setInterval(() => {
+                countdown--;
+                timer.textContent = countdown;
+                
+                if (countdown === 0) {
+                    clearInterval(interval);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Close Ad';
+                }
+            }, 1000);
+        }
+
+        function closeVideoAd() {
+            document.getElementById('videoAdModal').classList.remove('active');
+        }
+
+        // Courses
+        async function loadCourses() {
+            const coursesSnap = await db.collection('courses').orderBy('createdAt', 'desc').get();
+            const notesSnap = await db.collection('notes').orderBy('createdAt', 'desc').get();
+            
+            const grid = document.getElementById('coursesGrid');
+            
+            if (coursesSnap.empty && notesSnap.empty) {
+                grid.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:40px;">No content yet</p>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            
+            coursesSnap.forEach(doc => {
+                const c = doc.data();
+                const div = document.createElement('div');
+                div.className = 'course-card';
+                div.innerHTML = `
+                    <div class="course-image">${c.emoji || '📚'}</div>
+                    <div class="course-content">
+                        <div class="course-title">${c.title}</div>
+                        <div class="course-description">${c.description}</div>
+                        <div class="course-price">${c.price}</div>
+                        <button class="buy-btn" onclick="buyNow('${c.title}', '${c.price}', 'Course')">💬 Buy on WhatsApp</button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+
+            notesSnap.forEach(doc => {
+                const n = doc.data();
+                const div = document.createElement('div');
+                div.className = 'course-card';
+                div.innerHTML = `
+                    <div class="course-image">${n.emoji || '📝'}</div>
+                    <div class="course-content">
+                        <div class="course-title">${n.title}</div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:8px;">
+                            📚 ${n.subject || 'N/A'} | 🎓 ${n.class || 'N/A'}
+                        </div>
+                        <div class="course-description">${n.description}</div>
+                        <div class="course-price">${n.price}</div>
+                        <button class="buy-btn" onclick="buyNow('${n.title}', '${n.price}', 'Notes')">💬 Buy on WhatsApp</button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        async function buyNow(title, price, type) {
+            const msg = `🎓 *New Order*\n\n📚 ${title}\n💰 ${price}\n📝 Type: ${type}\n\n👤 UID: ${currentUser.uid}\n📧 ${currentUser.email}\n\nPlease confirm! 🙏`;
+            
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+            
+            await db.collection('purchases').add({
+                uid: currentUser.uid,
+                email: currentUser.email,
+                course: title,
+                price: price,
+                type: type,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+
+        function openWhatsApp() {
+            const msg = `Hi! I want to know more.\n\nUID: ${currentUser.uid}\nEmail: ${currentUser.email}`;
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openTelegram() {
+            window.open(TELEGRAM_LINK, '_blank');
+        }
+    </script>
+</body>
+</html>
